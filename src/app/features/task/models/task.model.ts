@@ -1,17 +1,26 @@
-export type TaskStatus = 'pending' | 'in_progress' | 'done';
+export type TaskStatus = 'PENDING' | 'IN_PROGRESS' | 'COMPLETED';
 
 export interface Task {
-  id: string;
+  id: number;
   title: string;
   description: string;
   status: TaskStatus;
-  createdAt: string; // ISO
+  createdAt: string; // ISO desde el backend
 }
 
-export type TaskInput = Pick<Task, 'title' | 'description' | 'status'>;
+export interface CreateTaskDto {
+  title: string;
+  description: string;
+}
+
+export interface UpdateTaskDto {
+  title?: string;
+  description?: string;
+  status?: TaskStatus;
+}
 
 export const TASK_STATUS_LABEL: Record<TaskStatus, string> = {
-  pending: 'Pendiente',
-  in_progress: 'En progreso',
-  done: 'Completada',
+  PENDING: 'Pendiente',
+  IN_PROGRESS: 'En progreso',
+  COMPLETED: 'Completada',
 };

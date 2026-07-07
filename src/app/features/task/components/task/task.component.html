@@ -1,12 +1,15 @@
 <section class="tasks">
   <header class="tasks__topbar">
     <div class="tasks__brand">
-      <span class="tasks__logo" aria-hidden="true">✔</span>
+      <span class="tasks__logo" aria-hidden="true">&#10004;</span>
       <h1 class="tasks__title">Mis tareas</h1>
     </div>
     <div class="tasks__user">
       @if (user) {
-        <span class="tasks__hello">Hola, <strong>{{ user.username }}</strong></span>
+        <span class="tasks__hello">
+          Hola, <strong>{{ user.username }}</strong>
+          <span class="chip chip--muted tasks__role">{{ user.role }}</span>
+        </span>
       }
       <button class="btn btn--ghost" type="button" (click)="onLogout()">Salir</button>
     </div>
@@ -15,13 +18,11 @@
   <div class="tasks__toolbar">
     <div class="tasks__stats">
       <span class="chip chip--muted">Total: {{ counters().total }}</span>
-      <span class="chip chip--pending">Pendientes: {{ counters().pending }}</span>
-      <span class="chip chip--progress">En progreso: {{ counters().in_progress }}</span>
-      <span class="chip chip--done">Completadas: {{ counters().done }}</span>
+      <span class="chip chip--pending">Pendientes: {{ counters().PENDING }}</span>
+      <span class="chip chip--progress">En progreso: {{ counters().IN_PROGRESS }}</span>
+      <span class="chip chip--done">Completadas: {{ counters().COMPLETED }}</span>
     </div>
-    <button class="btn btn--primary" type="button" (click)="openNew()">
-      + Nueva tarea
-    </button>
+    <button class="btn btn--primary" type="button" (click)="openNew()">+ Nueva tarea</button>
   </div>
 
   <nav class="tasks__filters" aria-label="Filtrar tareas">
@@ -40,64 +41,74 @@
   @if (showForm()) {
     <form class="card tasks__form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
       <h2 class="tasks__form-title">
-        {{ editingId() ? 'Editar tarea' : 'Nueva tarea' }}
+        {{ editingId() !== null ? 'Editar tarea' : 'Nueva tarea' }}
       </h2>
 
       <label class="field">
-        <span class="field__label">Título</span>
+        <span class="field__label">Titulo</span>
         <input
           class="field__input"
           type="text"
           formControlName="title"
           placeholder="Ej. Enviar informe semanal"
-          maxlength="80"
+          maxlength="100"
         />
         @if (form.controls.title.touched && form.controls.title.invalid) {
           <small class="field__error">
-            @if (form.controls.title.errors?.['required']) { El título es obligatorio. }
-            @else if (form.controls.title.errors?.['minlength']) { Mínimo 3 caracteres. }
-            @else if (form.controls.title.errors?.['maxlength']) { Máximo 80 caracteres. }
+            @if (form.controls.title.errors?.['required']) { El titulo es obligatorio. }
+            @else if (form.controls.title.errors?.['minlength']) { Minimo 3 caracteres. }
+            @else if (form.controls.title.errors?.['maxlength']) { Maximo 100 caracteres. }
           </small>
         }
       </label>
 
       <label class="field">
-        <span class="field__label">Descripción <em>(opcional)</em></span>
+        <span class="field__label">Descripcion</span>
         <textarea
           class="field__input field__input--area"
           rows="3"
           formControlName="description"
-          placeholder="Detalles de la tarea…"
-          maxlength="500"
+          placeholder="Detalles de la tarea..."
+          maxlength="100"
         ></textarea>
-        @if (form.controls.description.touched && form.controls.description.errors?.['maxlength']) {
-          <small class="field__error">Máximo 500 caracteres.</small>
+        @if (form.controls.description.touched && form.controls.description.invalid) {
+          <small class="field__error">
+            @if (form.controls.description.errors?.['required']) { La descripcion es obligatoria. }
+            @else if (form.controls.description.errors?.['minlength']) { Minimo 3 caracteres. }
+            @else if (form.controls.description.errors?.['maxlength']) { Maximo 100 caracteres. }
+          </small>
         }
       </label>
 
-      <label class="field">
-        <span class="field__label">Estado</span>
-        <select class="field__input" formControlName="status">
-          @for (s of statuses; track s) {
-            <option [value]="s">{{ statusLabels[s] }}</option>
-          }
-        </select>
-      </label>
+      @if (editingId() !== null) {
+        <label class="field">
+          <span class="field__label">Estado</span>
+          <select class="field__input" formControlName="status">
+            @for (s of statuses; track s) {
+              <option [value]="s">{{ statusLabels[s] }}</option>
+            }
+          </select>
+        </label>
+      }
 
       <div class="tasks__form-actions">
         <button type="button" class="btn btn--ghost" (click)="cancelForm()">Cancelar</button>
         <button type="submit" class="btn btn--primary">
-          {{ editingId() ? 'Guardar cambios' : 'Crear tarea' }}
+          {{ editingId() !== null ? 'Guardar cambios' : 'Crear tarea' }}
         </button>
       </div>
     </form>
   }
 
-  @if (filteredTasks().length === 0) {
+  @if (loading()) {
+    <div class="tasks__empty card">
+      <p class="tasks__empty-title">Cargando tareas...</p>
+    </div>
+  } @else if (filteredTasks().length === 0) {
     <div class="tasks__empty card">
       <p class="tasks__empty-title">No hay tareas para mostrar</p>
       <p class="tasks__empty-text">
-        Crea tu primera tarea con el botón <strong>Nueva tarea</strong>.
+        Crea tu primera tarea con el boton <strong>Nueva tarea</strong>.
       </p>
     </div>
   } @else {
@@ -132,12 +143,8 @@
                 <option [value]="s">{{ statusLabels[s] }}</option>
               }
             </select>
-            <button class="btn btn--ghost btn--sm" type="button" (click)="openEdit(task)">
-              Editar
-            </button>
-            <button class="btn btn--danger btn--sm" type="button" (click)="onDelete(task)">
-              Eliminar
-            </button>
+            <button class="btn btn--ghost btn--sm" type="button" (click)="openEdit(task)">Editar</button>
+            <button class="btn btn--danger btn--sm" type="button" (click)="onDelete(task)">Eliminar</button>
           </div>
         </li>
       }

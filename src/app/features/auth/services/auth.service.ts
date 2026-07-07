@@ -3,9 +3,9 @@ import { StorageService } from '../../../core/services/storage.service';
 import { LoginCredentials, User } from '../models/user.model';
 
 /**
- * Autenticación 100% estática para demostración.
+ * Autenticación estática para demostración.
  * Credenciales válidas: admin / admin123
- * La sesión se persiste en localStorage bajo la key SESSION_KEY.
+ * Guarda la sesión en localStorage.
  */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -28,7 +28,7 @@ export class AuthService {
       throw new Error('Credenciales incorrectas.');
     }
 
-    const session: User = { username: user };
+    const session: User = { username: user, role: 'admin' };
     this.storage.set(AuthService.SESSION_KEY, session);
     return session;
   }

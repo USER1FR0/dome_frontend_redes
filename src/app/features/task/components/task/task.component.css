@@ -51,6 +51,15 @@
 .tasks__hello {
   color: #475569;
   font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.tasks__role {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-size: 0.7rem;
 }
 
 /* Toolbar */
@@ -135,9 +144,9 @@
   gap: 0.5rem;
   border-left: 4px solid #cbd5e1;
 }
-.task[data-status='pending']    { border-left-color: #f59e0b; }
-.task[data-status='in_progress'] { border-left-color: #2563eb; }
-.task[data-status='done']       { border-left-color: #16a34a; }
+.task[data-status='PENDING']     { border-left-color: #f59e0b; }
+.task[data-status='IN_PROGRESS'] { border-left-color: #2563eb; }
+.task[data-status='COMPLETED']   { border-left-color: #16a34a; }
 
 .task__head {
   display: flex;
@@ -182,9 +191,9 @@
   color: #475569;
   white-space: nowrap;
 }
-.task__badge[data-status='pending']    { background: #fef3c7; color: #92400e; }
-.task__badge[data-status='in_progress'] { background: #dbeafe; color: #1e40af; }
-.task__badge[data-status='done']       { background: #dcfce7; color: #166534; }
+.task__badge[data-status='PENDING']     { background: #fef3c7; color: #92400e; }
+.task__badge[data-status='IN_PROGRESS'] { background: #dbeafe; color: #1e40af; }
+.task__badge[data-status='COMPLETED']   { background: #dcfce7; color: #166534; }
 
 /* Empty */
 .tasks__empty {
