@@ -1,0 +1,146 @@
+<section class="tasks">
+  <header class="tasks__topbar">
+    <div class="tasks__brand">
+      <span class="tasks__logo" aria-hidden="true">✔</span>
+      <h1 class="tasks__title">Mis tareas</h1>
+    </div>
+    <div class="tasks__user">
+      @if (user) {
+        <span class="tasks__hello">Hola, <strong>{{ user.username }}</strong></span>
+      }
+      <button class="btn btn--ghost" type="button" (click)="onLogout()">Salir</button>
+    </div>
+  </header>
+
+  <div class="tasks__toolbar">
+    <div class="tasks__stats">
+      <span class="chip chip--muted">Total: {{ counters().total }}</span>
+      <span class="chip chip--pending">Pendientes: {{ counters().pending }}</span>
+      <span class="chip chip--progress">En progreso: {{ counters().in_progress }}</span>
+      <span class="chip chip--done">Completadas: {{ counters().done }}</span>
+    </div>
+    <button class="btn btn--primary" type="button" (click)="openNew()">
+      + Nueva tarea
+    </button>
+  </div>
+
+  <nav class="tasks__filters" aria-label="Filtrar tareas">
+    @for (f of filters; track f.key) {
+      <button
+        type="button"
+        class="tasks__filter"
+        [class.tasks__filter--active]="filter() === f.key"
+        (click)="setFilter(f.key)"
+      >
+        {{ f.label }}
+      </button>
+    }
+  </nav>
+
+  @if (showForm()) {
+    <form class="card tasks__form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <h2 class="tasks__form-title">
+        {{ editingId() ? 'Editar tarea' : 'Nueva tarea' }}
+      </h2>
+
+      <label class="field">
+        <span class="field__label">Título</span>
+        <input
+          class="field__input"
+          type="text"
+          formControlName="title"
+          placeholder="Ej. Enviar informe semanal"
+          maxlength="80"
+        />
+        @if (form.controls.title.touched && form.controls.title.invalid) {
+          <small class="field__error">
+            @if (form.controls.title.errors?.['required']) { El título es obligatorio. }
+            @else if (form.controls.title.errors?.['minlength']) { Mínimo 3 caracteres. }
+            @else if (form.controls.title.errors?.['maxlength']) { Máximo 80 caracteres. }
+          </small>
+        }
+      </label>
+
+      <label class="field">
+        <span class="field__label">Descripción <em>(opcional)</em></span>
+        <textarea
+          class="field__input field__input--area"
+          rows="3"
+          formControlName="description"
+          placeholder="Detalles de la tarea…"
+          maxlength="500"
+        ></textarea>
+        @if (form.controls.description.touched && form.controls.description.errors?.['maxlength']) {
+          <small class="field__error">Máximo 500 caracteres.</small>
+        }
+      </label>
+
+      <label class="field">
+        <span class="field__label">Estado</span>
+        <select class="field__input" formControlName="status">
+          @for (s of statuses; track s) {
+            <option [value]="s">{{ statusLabels[s] }}</option>
+          }
+        </select>
+      </label>
+
+      <div class="tasks__form-actions">
+        <button type="button" class="btn btn--ghost" (click)="cancelForm()">Cancelar</button>
+        <button type="submit" class="btn btn--primary">
+          {{ editingId() ? 'Guardar cambios' : 'Crear tarea' }}
+        </button>
+      </div>
+    </form>
+  }
+
+  @if (filteredTasks().length === 0) {
+    <div class="tasks__empty card">
+      <p class="tasks__empty-title">No hay tareas para mostrar</p>
+      <p class="tasks__empty-text">
+        Crea tu primera tarea con el botón <strong>Nueva tarea</strong>.
+      </p>
+    </div>
+  } @else {
+    <ul class="tasks__list">
+      @for (task of filteredTasks(); track trackById($index, task)) {
+        <li class="card task" [attr.data-status]="task.status">
+          <div class="task__head">
+            <h3 class="task__title">{{ task.title }}</h3>
+            <span class="task__badge" [attr.data-status]="task.status">
+              {{ statusLabels[task.status] }}
+            </span>
+          </div>
+
+          @if (task.description) {
+            <p class="task__desc">{{ task.description }}</p>
+          }
+
+          <div class="task__meta">
+            <small class="task__date">
+              Creada {{ task.createdAt | date: 'dd MMM yyyy, HH:mm' }}
+            </small>
+          </div>
+
+          <div class="task__actions">
+            <select
+              class="field__input field__input--sm"
+              [value]="task.status"
+              (change)="onChangeStatus(task, $any($event.target).value)"
+              aria-label="Cambiar estado"
+            >
+              @for (s of statuses; track s) {
+                <option [value]="s">{{ statusLabels[s] }}</option>
+              }
+            </select>
+            <button class="btn btn--ghost btn--sm" type="button" (click)="openEdit(task)">
+              Editar
+            </button>
+            <button class="btn btn--danger btn--sm" type="button" (click)="onDelete(task)">
+              Eliminar
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>

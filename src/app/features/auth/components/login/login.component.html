@@ -1,0 +1,67 @@
+<section class="login">
+  <div class="login__card">
+    <header class="login__header">
+      <div class="login__logo" aria-hidden="true">✔</div>
+      <h1 class="login__title">Bienvenido</h1>
+      <p class="login__subtitle">Inicia sesión para gestionar tus tareas</p>
+    </header>
+
+    <form class="login__form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <label class="field">
+        <span class="field__label">Usuario</span>
+        <input
+          class="field__input"
+          type="text"
+          formControlName="username"
+          autocomplete="username"
+          placeholder="admin"
+        />
+        @if (form.controls.username.touched && form.controls.username.invalid) {
+          <small class="field__error">
+            @if (form.controls.username.errors?.['required']) { El usuario es obligatorio. }
+            @else if (form.controls.username.errors?.['minlength']) { Mínimo 3 caracteres. }
+          </small>
+        }
+      </label>
+
+      <label class="field">
+        <span class="field__label">Contraseña</span>
+        <div class="field__group">
+          <input
+            class="field__input"
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="password"
+            autocomplete="current-password"
+            placeholder="••••••••"
+          />
+          <button
+            type="button"
+            class="field__toggle"
+            (click)="togglePassword()"
+            [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          >
+            {{ showPassword() ? 'Ocultar' : 'Ver' }}
+          </button>
+        </div>
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <small class="field__error">
+            @if (form.controls.password.errors?.['required']) { La contraseña es obligatoria. }
+            @else if (form.controls.password.errors?.['minlength']) { Mínimo 4 caracteres. }
+          </small>
+        }
+      </label>
+
+      <button
+        class="btn btn--primary btn--block"
+        type="submit"
+        [disabled]="submitting()"
+      >
+        {{ submitting() ? 'Ingresando…' : 'Iniciar sesión' }}
+      </button>
+
+      <p class="login__hint">
+        <strong>Demo:</strong> admin / admin123
+      </p>
+    </form>
+  </div>
+</section>
